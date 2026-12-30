@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────────────────────
+#  Panel, arsenal y enlaces. Los textos largos están en README.md.
+#  Al subir un cambio aquí, el perfil se regenera en ~1 minuto.
+#  OJO: este archivo es público. No pongas datos sensibles.
+# ─────────────────────────────────────────────────────────────
+
+user = "Kyberus-s"
+name = "Donovan Melo (kyberus)"
+prompt = "kyberus@grid"
+
+# Filas del panel: ["etiqueta", "valor"]. Máximo 7. Valores de hasta ~42 caracteres.
+identity = [
+  ["Role",      "Computer Systems Engineer"],
+  ["Focus",     "Offensive Security → AI Red Teaming"],
+  ["Status",    "Open to opportunities"],
+  ["Systems",   "Linux (CachyOS · Kali · Parrot) · Windows"],
+  ["Training",  "HTB CPTS (in progress)"],
+  ["Languages", "Spanish · English B2+ · Mandarin (basic)"],
+  ["Location",  "Mexico City, Mexico"],
+]
+
+# Repositorios que no quieres mostrar en la lista ni en las estadísticas de lenguajes.
+hide_repos = []
+
+# Solo lo que usas de verdad. Lo que estás aprendiendo va en la última línea.
+[arsenal]
+languages    = ["Python", "Bash", "SQL"]
+security     = ["Burp Suite", "Nmap", "Metasploit", "Wireshark"]
+practice     = ["Hack The Box", "TryHackMe", "PentesterLab"]
+environment  = ["Kali", "Parrot", "CachyOS", "VMware", "KVM", "Git", "VS Code"]
+automation   = ["Power Automate", "Power Apps", "Power BI"]
+local_ai     = ["Ollama"]
+knowledge    = ["Obsidian", "Anki"]
+learning_now = ["JavaScript", "pandas", "AI agents", "MCP", "RAG", "AI evals", "AWS", "Advanced web exploitation"]
+
+[links]
+LinkedIn = "https://www.linkedin.com/in/donovan-melosec"
+Email    = "mailto:sudo.melosec@gmail.com"
+# "Hack The Box" = "https://app.hackthebox.com/users/..."
+# TryHackMe      = "https://tryhackme.com/p/..."
+# PentesterLab   = "https://pentesterlab.com/profile/..."

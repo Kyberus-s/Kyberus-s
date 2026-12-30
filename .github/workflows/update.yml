@@ -1,0 +1,42 @@
+name: sync-the-grid
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # cada 6 horas
+  workflow_dispatch: # botón "Run workflow" para forzarlo
+  push:
+    branches: [main]
+    paths: ["config.toml", "scripts/**", ".github/workflows/update.yml"]
+
+# Privilegio mínimo: solo puede escribir contenido en este repositorio.
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-the-grid
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions fijadas por hash (una etiqueta se puede mover, un hash no).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install --quiet -r requirements.txt
+      - name: Render profile
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build.py
+      - name: Commit if something changed
+        run: |
+          git add README.md assets
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync the grid"
+          git pull --rebase
+          git push
