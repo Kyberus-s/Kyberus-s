@@ -8,6 +8,10 @@ user = "Kyberus-s"
 name = "Donovan Melo (kyberus)"
 prompt = "kyberus@grid"
 
+# Encuadre de tu foto en el panel: [izquierda, arriba, derecha, abajo], de 0 a 1.
+# Si cambias de foto, ajústalo o borra la línea para usar la imagen completa.
+avatar_crop = [0.21, 0.0, 0.80, 0.59]
+
 # Filas del panel: ["etiqueta", "valor"]. Máximo 7. Valores de hasta ~42 caracteres.
 identity = [
   ["Role",      "Computer Systems Engineer"],

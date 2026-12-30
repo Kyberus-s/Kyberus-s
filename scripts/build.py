@@ -25,7 +25,7 @@ import urllib.request
 from html import escape
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
@@ -127,12 +127,18 @@ def fetch(login: str) -> dict:
     }
 
 
+def flatten(image: Image.Image) -> Image.Image:
+    """Put transparent images on black instead of exposing hidden pixels."""
+    image = image.convert("RGBA")
+    return Image.alpha_composite(Image.new("RGBA", image.size, "black"), image).convert("RGB")
+
+
 def load_avatar(url: str) -> Image.Image:
     if not url.startswith("https://"):
-        return Image.open(url).convert("RGB")
+        return flatten(Image.open(url))
     request = urllib.request.Request(url, headers={"User-Agent": "profile-readme"})
     with urllib.request.urlopen(request, timeout=30) as response:
-        return Image.open(io.BytesIO(response.read())).convert("RGB")
+        return flatten(Image.open(io.BytesIO(response.read())))
 
 
 # ── svg helpers ─────────────────────────────────────────────────────────────
@@ -172,8 +178,8 @@ def uptime(created: str, today: dt.date) -> str:
 
 # ── identity.svg ────────────────────────────────────────────────────────────
 
-COLS, ROWS = 60, 36
-CELL_W, CELL_H = 6.0, 10.0
+COLS, ROWS = 84, 50
+CELL_W, CELL_H = 4.4, 7.4
 CX, CY = 220, 290
 # Several glyphs per density step, so flat areas read as code and not as a fill.
 RAMP = [" ", ".:'", "-;~", "=+*", "x?7v", "01c3", "5S4A", "8#0B", "@M%W"]
@@ -198,7 +204,14 @@ def avatar_ascii(image: Image.Image, seed: str) -> list[list[tuple[str, int]]]:
         )
         gray = ImageOps.autocontrast(Image.frombytes("L", image.size, distance))
     else:
-        gray = ImageOps.autocontrast(ImageOps.grayscale(image), cutoff=2)
+        # Equalize the subject only, so dark pictures keep their detail and a
+        # black backdrop stays empty.
+        gray = ImageOps.autocontrast(ImageOps.grayscale(image), cutoff=1)
+        subject = gray.point(lambda v: 255 if v > 14 else 0)
+        if subject.getbbox():
+            even = ImageOps.equalize(gray, mask=subject)
+            gray = Image.composite(Image.blend(gray, even, .6), gray, subject)
+        gray = gray.filter(ImageFilter.UnsharpMask(radius=6, percent=90, threshold=2))
 
     gray = gray.resize((COLS, ROWS), Image.Resampling.LANCZOS)
     rows = []
@@ -272,7 +285,7 @@ def identity_svg(cfg: dict, data: dict, avatar: Image.Image, today: dt.date) -> 
     lit = []
     for r, row in enumerate(glyphs):
         delay = (r % 7) * 0.07
-        out.append(f'<g class="f" style="animation-delay:{delay:.2f}s" font-size="9.5">')
+        out.append(f'<g class="f" style="animation-delay:{delay:.2f}s" font-size="7.3">')
         c = 0
         while c < COLS:
             band = (row[c][1] + 2) // 3
@@ -511,9 +524,13 @@ def main() -> None:
     shown = [r for r in data["repos"] if r["name"].lower() not in hidden]
     mix = languages(shown)
 
+    avatar = load_avatar(data["avatar"])
+    if crop := cfg.get("avatar_crop"):
+        avatar = avatar.crop(tuple(round(f * n) for f, n in zip(crop, avatar.size * 2)))
+
     # Render everything first, write last.
     files = {
-        "assets/identity.svg": identity_svg(cfg, data, load_avatar(data["avatar"]), today),
+        "assets/identity.svg": identity_svg(cfg, data, avatar, today),
         "assets/grid.svg": grid_svg(data),
     }
     if mix:
