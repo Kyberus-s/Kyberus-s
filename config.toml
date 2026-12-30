@@ -12,15 +12,26 @@ prompt = "kyberus@grid"
 # Si cambias de foto, ajústalo o borra la línea para usar la imagen completa.
 avatar_crop = [0.21, 0.0, 0.80, 0.59]
 
-# Filas del panel: ["etiqueta", "valor"]. Máximo 7. Valores de hasta ~42 caracteres.
+# Filas del panel, en orden: ["etiqueta", "valor"]. Máximo 8, valores de hasta ~42 caracteres.
+# {uptime} es tu edad. Se calcula con el secreto BIRTHDATE del repositorio, para no
+# publicar aquí tu fecha de nacimiento.
 identity = [
-  ["Role",      "Computer Systems Engineer"],
-  ["Focus",     "Offensive Security → AI Red Teaming"],
-  ["Status",    "Open to opportunities"],
-  ["Systems",   "Linux (CachyOS · Kali · Parrot) · Windows"],
-  ["Training",  "HTB CPTS (in progress)"],
-  ["Languages", "Spanish · English B2+ · Mandarin (basic)"],
-  ["Location",  "Mexico City, Mexico"],
+  ["Role",       "Just a tech"],                         # quién dice ser
+  ["Uptime",     "{uptime}"],                            # cuánto lleva encendido
+  ["Location",   "Mexico City, Mexico"],                 # dónde corre
+  ["OS",         "Windows 11, Android 15, Linux"],       # sobre qué corre
+  ["Languages",  "Spanish, English"],                    # cómo se comunica
+  ["Automation", "Bash, Python"],                        # cómo trabaja
+  ["Focus",      "Offensive Security → AI Red Teaming"], # hacia dónde apunta
+  ["Status",     "Grinding"],                            # qué hace ahora mismo
+]
+
+# Frases que se escriben solas debajo del panel. Hasta ~60 caracteres cada una.
+typing = [
+  "Kyberus. Just a tech.",
+  "I build what I break.",
+  "Offensive Security → AI Red Teaming",
+  "Piano - Running - Video games - Tron",
 ]
 
 # Repositorios que no quieres mostrar en la lista ni en las estadísticas de lenguajes.

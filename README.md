@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="https://github.com/Kyberus-s"><img src="assets/identity.svg" width="1000" alt="Donovan Melo (kyberus): Computer Systems Engineer focused on offensive security and AI red teaming. Open to opportunities. Mexico City. Animated identity disc and live GitHub statistics"></a>
+<a href="https://github.com/Kyberus-s"><img src="assets/identity.svg" width="1000" alt="Donovan Melo (kyberus). Just a tech. Offensive security and AI red teaming. Mexico City. Animated identity disc and live GitHub statistics"></a>
 
-### I build what I break.
+<img src="assets/typing.svg" width="1000" alt="Kyberus. Just a tech. I build what I break.">
 
 </div>
 

@@ -30,6 +30,7 @@ jobs:
       - name: Render profile
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BIRTHDATE: ${{ secrets.BIRTHDATE }}
         run: python scripts/build.py
       - name: Commit if something changed
         run: |

@@ -144,7 +144,7 @@ def load_avatar(url: str) -> Image.Image:
 # ── svg helpers ─────────────────────────────────────────────────────────────
 
 def text(x, y, value, fill=ICE, size=15, extra=""):
-    return f'<text x="{x:g}" y="{y:g}" fill="{fill}" font-size="{size}" {extra}>{escape(str(value))}</text>'
+    return f'<text x="{x}" y="{y}" fill="{fill}" font-size="{size}" {extra}>{escape(str(value))}</text>'
 
 
 def svg(width, height, title, css, body):
@@ -165,8 +165,8 @@ def plural(n, unit):
     return f"{n} {unit}{'' if n == 1 else 's'}"
 
 
-def uptime(created: str, today: dt.date) -> str:
-    start = dt.date.fromisoformat(created[:10])
+def uptime(since: str, today: dt.date) -> str:
+    start = dt.date.fromisoformat(since)
     months = (today.year - start.year) * 12 + today.month - start.month
     if today.day < start.day:
         months -= 1
@@ -342,7 +342,12 @@ def identity_svg(cfg: dict, data: dict, avatar: Image.Image, today: dt.date) -> 
 
     y = 88
     out.append(header(y, f"IDENTITY // {cfg.get('name', user)}"))
-    for key, value in [*cfg["identity"][:7], ["Uptime", uptime(data["created"], today) + " on the grid"]]:
+    for key, value in cfg["identity"][:8]:
+        if "{uptime}" in value:
+            birthdate = os.environ.get("BIRTHDATE")
+            if not birthdate:
+                sys.exit("{uptime} needs the BIRTHDATE variable (YYYY-MM-DD)")
+            value = value.replace("{uptime}", uptime(birthdate, today))
         y += 27
         out.append(row(y, key, value))
 
@@ -370,6 +375,54 @@ def identity_svg(cfg: dict, data: dict, avatar: Image.Image, today: dt.date) -> 
         text(right, 512, f"last sync {today.isoformat()} UTC", DIM, 12, 'text-anchor="end"'),
     ]
     return svg(1000, 540, f"{user} identity panel", css, out)
+
+
+# ── typing.svg ──────────────────────────────────────────────────────────────
+
+def typing_svg(phrases: list[str]) -> str:
+    """Phrases typed left to right in a loop, one key press per frame."""
+    size, advance, y = 24, 14.4, 41
+    frames, clock = [], 0.0  # (time, phrase, visible characters)
+    for p, phrase in enumerate(phrases):
+        for n in range(len(phrase) + 1):
+            frames.append((clock, p, n))
+            clock += .07
+        clock += 2.2
+        for n in range(len(phrase) - 1, -1, -1):
+            frames.append((clock, p, n))
+            clock += .02
+        clock += .35
+
+    times = ";".join(f"{t / clock:.5f}" for t, _, _ in frames)
+    left = [500 - len(phrase) * advance / 2 for phrase in phrases]
+
+    def animate(attribute, values):
+        return (
+            f'<animate attributeName="{attribute}" dur="{clock:.2f}s" repeatCount="indefinite" '
+            f'calcMode="discrete" keyTimes="{times}" values="{";".join(values)}"/>'
+        )
+
+    def line(p, extra=""):
+        return text(f"{left[p]:.1f}", y, phrases[p], CYAN, size,
+                    f'font-weight="700" textLength="{len(phrases[p]) * advance:.1f}" {extra}')
+
+    out = ['<g class="live">']
+    for p in range(len(phrases)):
+        widths = [f"{n * advance:.1f}" if q == p else "0" for _, q, n in frames]
+        out.append(
+            f'<clipPath id="t{p}"><rect x="{left[p]:.1f}" y="8" width="0" height="48">'
+            f'{animate("width", widths)}</rect></clipPath>' + line(p, f'clip-path="url(#t{p})"')
+        )
+    cursor = [f"{left[p] + n * advance + 3:.1f}" for _, p, n in frames]
+    out.append(
+        f'<rect x="{cursor[0]}" y="20" width="12" height="26" fill="{ICE}">{animate("x", cursor)}</rect></g>'
+        f'<g class="still">{line(0)}</g>'
+    )
+    css = (
+        ".still{display:none}@media (prefers-reduced-motion:reduce)"
+        "{.live{display:none}.still{display:inline}}"
+    )
+    return svg(1000, 64, " ".join(phrases), css, out)
 
 
 # ── grid.svg ────────────────────────────────────────────────────────────────
@@ -531,6 +584,7 @@ def main() -> None:
     # Render everything first, write last.
     files = {
         "assets/identity.svg": identity_svg(cfg, data, avatar, today),
+        "assets/typing.svg": typing_svg(cfg["typing"]),
         "assets/grid.svg": grid_svg(data),
     }
     if mix:
